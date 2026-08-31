@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spailã Hub</title>
+<meta name="description" content="One digital front door with many doors leading to everything I create." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="logo">Spailã <span>Hub</span></a>
+    <nav class="site-nav">
+      <a href="#featured">Home</a>
+      <a href="#" data-filter="App">Apps</a>
+      <a href="#" data-filter="YouTube">Videos</a>
+      <a href="#" data-filter="Project">Projects</a>
+      <a href="#" data-filter="Update">Updates</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>One front door. <span>Everything I make.</span></h1>
+      <p>Apps, videos, projects, and updates — all in one place.</p>
+    </section>
+
+    <section id="featured" class="content-section">
+      <h2>Featured</h2>
+      <div id="featured-cards" class="card-grid">
+        <p class="empty-text">Loading…</p>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <h2>Latest</h2>
+      <div id="latest-cards" class="card-grid">
+        <p class="empty-text">Loading…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Spailã Hub — built and run by one person.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="cards.js"></script>
+  <script src="hub.js"></script>
+  <script>
+    // Phase 5 boot: fetch + render. Filtering (nav links) arrives in Phase 8.
+    async function boot() {
+      const featuredEl = document.getElementById("featured-cards");
+      const latestEl = document.getElementById("latest-cards");
+
+      try {
+        const posts = await fetchPublishedPosts();
+
+        const pinned = posts.filter(p => p.pinned);
+        const rest = posts.filter(p => !p.pinned);
+
+        featuredEl.innerHTML = pinned.length
+          ? pinned.map(renderCard).join("")
+          : '<p class="empty-text">Nothing pinned right now — check back soon.</p>';
+
+        latestEl.innerHTML = rest.length
+          ? rest.map(renderCard).join("")
+          : '<p class="empty-text">No posts yet.</p>';
+
+      } catch (err) {
+        featuredEl.innerHTML = '<p class="empty-text">Couldn\'t load content. Try refreshing.</p>';
+        latestEl.innerHTML = "";
+        console.error(err);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
